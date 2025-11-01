@@ -1,0 +1,212 @@
+<!DOCTYPE html>  
+
+<html lang="es">  
+<head>  
+    <meta charset="UTF-8">  
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">  
+    <title>Factura</title>  
+    <link rel="stylesheet" href="index.css"/>  
+     <style>
+        main {
+            padding: 0px;
+            text-align: center;
+        }
+
+    table {
+        width: 80%;
+        margin: 20px auto;
+        border-collapse: collapse;
+        background-color: #fff;
+    }
+
+    th, td {
+        border: 1px solid #ccc;
+        padding: 10px;
+    }
+
+    th {
+        background-color: #004d99;
+        color: white;
+    }
+
+    button {
+        background-color: #004d99;
+        color: white;
+        border: none;
+        padding: 8px 12px;
+        margin: 5px;
+        border-radius: 5px;
+        cursor: pointer;
+    }
+
+    button:hover {
+     background-color: #0074cc;
+    }   
+
+    form {
+        margin: 20px auto;
+        width: 60%;
+        background-color: #f1f1f1;
+        padding: 20px;
+        border-radius: 10px;
+    }
+
+    input {
+        padding: 8px;
+        margin: 5px;
+        width: 30%;
+    }
+
+
+</style>
+</head>  
+<body>
+    <h1>Factura</h1>
+    <nav>
+         <a href="index.html">Inicio</a>
+        <a href="inventario.html">Gestión de Inventarios</a>
+        <a href="tickets.html">Ticket</a>
+        <a href="analisis.html">Análisis de Datos</a>
+        <a href="usuarios.html">Registro de Usuarios</a>
+        <a href="facturas.html">Factura</a>
+    </nav>
+    
+
+<main id="factura">  
+    <form id="formFactura">  
+        <input type="text" id="cliente" placeholder="Nombre del cliente" required>  
+        <input type="text" id="razonSocial" placeholder="Razón Social" required>  
+        <input type="text" id="rfc" placeholder="RFC" required>  
+        <input type="text" id="codigoPostal" placeholder="Código Postal" required>  
+        <input type="text" id="cfdi" placeholder="CFDI" required>  
+        <input type="text" id="ventaID" placeholder="ID de Venta" required>  
+        <input type="text" id="direccion" placeholder="Dirección" required>  
+        <input type="date" id="fecha" required>  
+        <input type="text" id="facturaNo" placeholder="Factura No." required>  
+    </form>  
+
+```
+<table id="tablaFactura">  
+    <thead>  
+        <tr>  
+            <th>Producto</th>  
+            <th>Cantidad</th>  
+            <th>Precio Unitario</th>  
+            <th>Total</th>  
+            <th>Acción</th>  
+        </tr>  
+    </thead>  
+    <tbody>  
+        <tr>  
+            <td><input type="text" value="Producto A"></td>  
+            <td><input type="number" value="2" onchange="calcularTotal()"></td>  
+            <td><input type="number" value="50" onchange="calcularTotal()"></td>  
+            <td class="totalFila">$100.00</td>  
+            <td><button onclick="eliminarProducto(this)">Eliminar</button></td>  
+        </tr>  
+    </tbody>  
+</table>  
+
+<div class="totales">  
+    <p><strong>Subtotal:</strong> $<span id="subtotal">0.00</span></p>  
+    <p><strong>IVA (16%):</strong> $<span id="iva">0.00</span></p>  
+    <p><strong>Total:</strong> $<span id="total">0.00</span></p>  
+</div>  
+
+<button onclick="agregarProducto()">Agregar Producto</button>  
+<button id="generarPDF" type="button">Generar PDF</button>  
+```
+
+</main>  
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>  
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.29/jspdf.plugin.autotable.min.js"></script>  
+
+<script>  
+function calcularTotal() {  
+    const filas = document.querySelectorAll("#tablaFactura tbody tr");  
+    let subtotal = 0;  
+    filas.forEach(fila => {  
+        const cantidad = parseFloat(fila.cells[1].querySelector("input").value) || 0;  
+        const precio = parseFloat(fila.cells[2].querySelector("input").value) || 0;  
+        const total = cantidad * precio;  
+        fila.cells[3].textContent = `$${total.toFixed(2)}`;  
+        subtotal += total;  
+    });  
+    document.getElementById("subtotal").textContent = subtotal.toFixed(2);  
+    const iva = subtotal * 0.16;  
+    document.getElementById("iva").textContent = iva.toFixed(2);  
+    document.getElementById("total").textContent = (subtotal + iva).toFixed(2);  
+}  
+
+function agregarProducto() {  
+    const tbody = document.querySelector("#tablaFactura tbody");  
+    const fila = document.createElement("tr");  
+    fila.innerHTML = `  
+        <td><input type="text" placeholder="Producto"></td>  
+        <td><input type="number" value="1" onchange="calcularTotal()"></td>  
+        <td><input type="number" value="0" onchange="calcularTotal()"></td>  
+        <td class="totalFila">$0.00</td>  
+        <td><button onclick="eliminarProducto(this)">Eliminar</button></td>  
+    `;  
+    tbody.appendChild(fila);  
+}  
+
+function eliminarProducto(btn) {  
+    btn.parentElement.parentElement.remove();  
+    calcularTotal();  
+}  
+
+calcularTotal();  
+
+document.getElementById("generarPDF").addEventListener("click", () => {  
+    const { jsPDF } = window.jspdf;  
+    const pdf = new jsPDF('p', 'mm', 'a4');  
+
+    pdf.setFontSize(16);  
+    pdf.text("Factura", 105, 15, { align: "center" });  
+
+    pdf.setFontSize(10);  
+    pdf.text(`Factura No.: ${document.getElementById("facturaNo").value}`, 10, 25);  
+    pdf.text(`Fecha: ${document.getElementById("fecha").value}`, 150, 25);  
+    pdf.text(`Cliente: ${document.getElementById("cliente").value}`, 10, 32);  
+    pdf.text(`Razón Social: ${document.getElementById("razonSocial").value}`, 10, 38);  
+    pdf.text(`RFC: ${document.getElementById("rfc").value}`, 10, 44);  
+    pdf.text(`Código Postal: ${document.getElementById("codigoPostal").value}`, 10, 50);  
+    pdf.text(`CFDI: ${document.getElementById("cfdi").value}`, 10, 56);  
+    pdf.text(`ID de Venta: ${document.getElementById("ventaID").value}`, 10, 62);  
+    pdf.text(`Dirección: ${document.getElementById("direccion").value}`, 10, 68);  
+
+    const filas = [];  
+    document.querySelectorAll("#tablaFactura tbody tr").forEach(fila => {  
+        const prod = fila.cells[0].querySelector("input").value;  
+        const cant = fila.cells[1].querySelector("input").value;  
+        const precio = fila.cells[2].querySelector("input").value;  
+        const total = fila.cells[3].textContent.replace('$','');  
+        filas.push([prod, cant, precio, total]);  
+    });  
+
+    pdf.autoTable({  
+        head: [['Producto','Cantidad','Precio','Total']],  
+        body: filas,  
+        startY: 75,  
+        theme: 'grid',  
+        styles: { fontSize: 10 }  
+    });  
+
+    const finalY = pdf.lastAutoTable.finalY + 5;  
+    pdf.text(`Subtotal: $${document.getElementById("subtotal").textContent}`, 140, finalY);  
+    pdf.text(`IVA (16%): $${document.getElementById("iva").textContent}`, 140, finalY + 6);  
+    pdf.text(`Total: $${document.getElementById("total").textContent}`, 140, finalY + 12);  
+
+    pdf.save(`Factura_${document.getElementById("facturaNo").value || 'sin_numero'}.pdf`);  
+});  
+</script>  
+
+</body>  
+</html>  
+
+
+
+

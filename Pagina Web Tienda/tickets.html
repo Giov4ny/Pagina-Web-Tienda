@@ -1,0 +1,184 @@
+<!DOCTYPE html>  
+
+<html lang="es">  
+<head>  
+<meta charset="UTF-8">  
+<meta name="viewport" content="width=device-width, initial-scale=1.0">  
+<title>Ticket Cajero</title>  
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>  
+     <link rel="stylesheet" href="index.css"/>
+
+    <style>
+        main {
+            padding: 0px;
+            text-align: center;
+        }
+
+    table {
+        width: 80%;
+        margin: 20px auto;
+        border-collapse: collapse;
+        background-color: #fff;
+    }
+
+    th, td {
+        border: 1px solid #ccc;
+        padding: 10px;
+    }
+
+    th {
+        background-color: #004d99;
+        color: white;
+    }
+
+    button {
+        background-color: #004d99;
+        color: white;
+        border: none;
+        padding: 8px 12px;
+        margin: 5px;
+        border-radius: 5px;
+        cursor: pointer;
+    }
+
+    button:hover {
+        background-color: #0074cc;
+    }
+
+    form {
+        margin: 20px auto;
+        width: 60%;
+        background-color: #f1f1f1;
+        padding: 20px;
+        border-radius: 10px;
+    }
+
+    input {
+        padding: 8px;
+        margin: 5px;
+        width: 30%;
+    }
+</style>
+</head>  
+ <body>
+    <h1>Ticket</h1>
+    <nav>
+        <a href="index.html">Inicio</a>
+        <a href="inventario.html">Gestión de Inventarios</a>
+        <a href="tickets.html">Ticket</a>
+        <a href="analisis.html">Análisis de Datos</a>
+        <a href="usuarios.html">Registro de Usuarios</a>
+        <a href="facturas.html">Factura</a>
+    </nav>
+<main>  
+<form id="formTicket">  
+    <input type="text" id="idCajero" placeholder="ID del Cajero" required>  
+    <input type="text" id="nombreCajero" placeholder="Nombre del Cajero" required>  
+    <input type="date" id="fecha" required>  
+    <input type="time" id="hora" required>  
+</form>  
+
+<table id="tablaTicket">  
+    <thead>  
+        <tr>  
+            <th>Producto</th>  
+            <th>Cantidad</th>  
+            <th>Precio</th>  
+            <th>Total</th>  
+            <th>Acción</th>  
+        </tr>  
+    </thead>  
+    <tbody>  
+        <tr>  
+            <td><input type="text" value="Producto A"></td>  
+            <td><input type="number" value="1" onchange="calcularTotalTicket()"></td>  
+            <td><input type="number" value="50" onchange="calcularTotalTicket()"></td>  
+            <td class="totalFila">$50.00</td>  
+            <td><button onclick="eliminarFilaTicket(this)">Eliminar</button></td>  
+        </tr>  
+    </tbody>  
+</table>  
+
+<div class="totales">  
+    <p><strong>Subtotal:</strong> $<span id="subtotalT">0.00</span></p>  
+    <p><strong>IVA (16%):</strong> $<span id="ivaT">0.00</span></p>  
+    <p><strong>Total:</strong> $<span id="totalT">0.00</span></p>  
+</div>  
+
+<button onclick="agregarFilaTicket()">Agregar Producto</button> <button onclick="descargarPDF()">Generar PDF</button>
+
+</main>  
+
+<script>  
+function calcularTotalTicket() {  
+    const filas = document.querySelectorAll("#tablaTicket tbody tr");  
+    let subtotal = 0;  
+    filas.forEach(fila => {  
+        const cantidad = parseFloat(fila.cells[1].querySelector("input").value) || 0;  
+        const precio = parseFloat(fila.cells[2].querySelector("input").value) || 0;  
+        const total = cantidad * precio;  
+        fila.cells[3].textContent = `$${total.toFixed(2)}`;  
+        subtotal += total;  
+    });  
+    document.getElementById("subtotalT").textContent = subtotal.toFixed(2);  
+    const iva = subtotal * 0.16;  
+    document.getElementById("ivaT").textContent = iva.toFixed(2);  
+    document.getElementById("totalT").textContent = (subtotal + iva).toFixed(2);  
+}  
+
+function agregarFilaTicket() {  
+    const tbody = document.querySelector("#tablaTicket tbody");  
+    const fila = document.createElement("tr");  
+    fila.innerHTML = `  
+        <td><input type="text" placeholder="Producto"></td>  
+        <td><input type="number" value="1" onchange="calcularTotalTicket()"></td>  
+        <td><input type="number" value="0" onchange="calcularTotalTicket()"></td>  
+        <td class="totalFila">$0.00</td>  
+        <td><button onclick="eliminarFilaTicket(this)">Eliminar</button></td>  
+    `;  
+    tbody.appendChild(fila);  
+}  
+
+function eliminarFilaTicket(btn) {  
+    btn.parentElement.parentElement.remove();  
+    calcularTotalTicket();  
+}  
+
+function descargarPDF() {  
+    const { jsPDF } = window.jspdf;  
+    const doc = new jsPDF();  
+    const idCajero = document.getElementById("idCajero").value;  
+    const nombreCajero = document.getElementById("nombreCajero").value;  
+    const fecha = document.getElementById("fecha").value;  
+    const hora = document.getElementById("hora").value;  
+
+    doc.setFontSize(16);  
+    doc.text("Ticket de Cajero", 105, 20, null, null, "center");  
+
+    doc.setFontSize(12);  
+    doc.text(`ID Cajero: ${idCajero}`, 10, 40);  
+    doc.text(`Nombre Cajero: ${nombreCajero}`, 10, 50);  
+    doc.text(`Fecha: ${fecha}`, 10, 60);  
+    doc.text(`Hora: ${hora}`, 10, 70);  
+
+    doc.text("Productos:", 10, 80);  
+    let y = 90;  
+    const filas = document.querySelectorAll("#tablaTicket tbody tr");  
+    filas.forEach(fila => {  
+        doc.text(`${fila.cells[0].querySelector("input").value} - Cant: ${fila.cells[1].querySelector("input").value} - Precio: ${fila.cells[2].querySelector("input").value} - Total: ${fila.cells[3].textContent}`, 10, y);  
+        y += 7;  
+    });  
+
+    y += 5;  
+    doc.text(`Subtotal: $${document.getElementById("subtotalT").textContent}`, 10, y); y += 7;  
+    doc.text(`IVA: $${document.getElementById("ivaT").textContent}`, 10, y); y += 7;  
+    doc.text(`Total: $${document.getElementById("totalT").textContent}`, 10, y);  
+
+    doc.save(`Ticket_${idCajero}_${fecha}.pdf`);  
+}  
+
+calcularTotalTicket();  
+</script>  
+
+</body>  
+</html>  

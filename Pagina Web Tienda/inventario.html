@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestión de Inventario</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+     <link rel="stylesheet" href="index.css">
+   <style>
+        main {
+            padding: 0px;
+            text-align: center;
+        }
+
+    table {
+        width: 80%;
+        margin: 20px auto;
+        border-collapse: collapse;
+        background-color: #fff;
+    }
+
+    th, td {
+        border: 1px solid #ccc;
+        padding: 10px;
+    }
+
+    th {
+        background-color: #004d99;
+        color: white;
+    }
+
+    button {
+        background-color: #004d99;
+        color: white;
+        border: none;
+        padding: 8px 12px;
+        margin: 5px;
+        border-radius: 5px;
+        cursor: pointer;
+    }
+
+    button:hover {
+        background-color: #0074cc;
+    }
+
+    form {
+        margin: 20px auto;
+        width: 60%;
+        background-color: #f1f1f1;
+        padding: 20px;
+        border-radius: 10px;
+    }
+
+    input {
+        padding: 8px;
+        margin: 5px;
+        width: 30%;
+    }
+</style>
+</head>
+<body>
+    <h1>Gestión de Inventario</h1>
+    <nav>
+         <a href="index.html">Inicio</a>
+        <a href="inventario.html">Gestión de Inventarios</a>
+        <a href="tickets.html">Ticket</a>
+        <a href="analisis.html">Análisis de Datos</a>
+        <a href="usuarios.html">Registro de Usuarios</a>
+        <a href="facturas.html">Factura</a>
+    </nav>
+
+    <main>
+        <h2>Administrar Productos</h2>
+
+        <!-- Formulario para agregar producto -->
+        <form id="formProducto">
+            <input type="text" id="nombre" placeholder="Nombre del producto" required>
+            <input type="number" id="precio" placeholder="Precio" step="0.01" required>
+            <input type="text" id="categoria" placeholder="Categoría" required>
+            <select id="iva" required>
+                <option value="">¿Tiene IVA?</option>
+                <option value="Sí">Sí</option>
+                <option value="No">No</option>
+            </select>
+            <input type="number" id="existencia" placeholder="Existencia" required>
+            <button type="submit">Agregar Producto</button>
+        </form>
+
+        <!-- Tabla de productos -->
+        <table id="tablaProductos">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Nombre</th>
+                    <th>Precio</th>
+                    <th>Categoría</th>
+                    <th>IVA</th>
+                    <th>Existencia</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                <!-- Se llena dinámicamente -->
+            </tbody>
+        </table>
+
+        <button id="guardarBtn">Guardar Cambios</button>
+    </main>
+
+    <script>
+        window.onload = function() {
+            let productos = JSON.parse(localStorage.getItem("productos")) || [];
+            const tabla = document.querySelector("#tablaProductos tbody");
+            const form = document.getElementById("formProducto");
+
+            // Mostrar productos en la tabla
+            function mostrarProductos() {
+                tabla.innerHTML = "";
+                productos.forEach((producto, index) => {
+                    const fila = document.createElement("tr");
+                    fila.innerHTML = `
+                        <td>${producto.id}</td>
+                        <td>${producto.nombre}</td>
+                        <td>$${parseFloat(producto.precio).toFixed(2)}</td>
+                        <td>${producto.categoria}</td>
+                        <td>${producto.iva}</td>
+                        <td>${producto.existencia}</td>
+                        <td>
+                            <button onclick="eliminarProducto(${index})">Eliminar</button>
+                        </td>
+                    `;
+                    tabla.appendChild(fila);
+                });
+            }
+
+            // Agregar producto
+            form.addEventListener("submit", e => {
+                e.preventDefault();
+                const nombre = document.getElementById("nombre").value.trim();
+                const precio = parseFloat(document.getElementById("precio").value);
+                const categoria = document.getElementById("categoria").value.trim();
+                const iva = document.getElementById("iva").value;
+                const existencia = parseInt(document.getElementById("existencia").value);
+
+                if (!nombre || isNaN(precio) || !categoria || !iva || isNaN(existencia)) {
+                    alert("Por favor llena todos los campos correctamente.");
+                    return;
+                }
+
+                const id = productos.length ? productos[productos.length - 1].id + 1 : 1;
+                productos.push({ id, nombre, precio, categoria, iva, existencia });
+                mostrarProductos();
+                form.reset();
+            });
+
+            // Eliminar producto
+            window.eliminarProducto = function(index) {
+                if (confirm("¿Seguro que deseas eliminar este producto?")) {
+                    productos.splice(index, 1);
+                    mostrarProductos();
+                }
+            };
+
+            // Guardar cambios
+            document.getElementById("guardarBtn").addEventListener("click", () => {
+                localStorage.setItem("productos", JSON.stringify(productos));
+                alert("Cambios guardados correctamente ✅");
+            });
+
+            // Mostrar al cargar
+            mostrarProductos();
+        };
+    </script>
+</body>
+</html>

@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestión de Cajeros</title>
+     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="index.css"/>
+    <style>
+        main {
+            padding: 0px;
+            text-align: center;
+        }
+
+    table {
+        width: 80%;
+        margin: 20px auto;
+        border-collapse: collapse;
+        background-color: #fff;
+    }
+
+    th, td {
+        border: 1px solid #ccc;
+        padding: 10px;
+    }
+
+    th {
+        background-color: #004d99;
+        color: white;
+    }
+
+    button {
+        background-color: #004d99;
+        color: white;
+        border: none;
+        padding: 8px 12px;
+        margin: 5px;
+        border-radius: 5px;
+        cursor: pointer;
+    }
+
+    button:hover {
+        background-color: #0074cc;
+    }
+
+    form {
+        margin: 20px auto;
+        width: 60%;
+        background-color: #f1f1f1;
+        padding: 20px;
+        border-radius: 10px;
+    }
+
+    input {
+        padding: 8px;
+        margin: 5px;
+        width: 30%;
+    }
+</style>
+
+</head>
+<body>
+    <h1>Registro de Usuarios</h1>
+    <nav>
+         <a href="index.html">Inicio</a>
+        <a href="inventario.html">Gestión de Inventarios</a>
+        <a href="tickets.html">Ticket</a>
+        <a href="analisis.html">Análisis de Datos</a>
+        <a href="usuarios.html">Registro de Usuarios</a>
+        <a href="facturas.html">Factura</a>
+    </nav>
+
+<main>
+    <h2>Administrar Cajeros</h2>
+
+    <!-- Formulario para agregar un cajero -->
+    <form id="formCajero">
+        <input type="text" id="nombre" placeholder="Nombre del cajero" required>
+        <input type="text" id="turno" placeholder="Turno (mañana/tarde/noche)" required>
+        <button type="submit">Agregar Cajero</button>
+    </form>
+
+    <!-- Tabla de cajeros -->
+    <table id="tablaCajeros">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Nombre</th>
+                <th>Turno</th>
+                <th>Acciones</th>
+            </tr>
+        </thead>
+        <tbody>
+            <!-- Se llena dinámicamente -->
+        </tbody>
+    </table>
+
+    <button id="guardarBtn">Guardar Cambios</button>
+</main>
+
+<script>
+    window.onload = function() {
+        let cajeros = JSON.parse(localStorage.getItem("cajeros")) || [];
+        const tabla = document.querySelector("#tablaCajeros tbody");
+        const form = document.getElementById("formCajero");
+
+        // Mostrar cajeros en la tabla
+        function mostrarCajeros() {
+            tabla.innerHTML = "";
+            cajeros.forEach((cajero, index) => {
+                const fila = document.createElement("tr");
+                fila.innerHTML = `
+                    <td>${cajero.id}</td>
+                    <td>${cajero.nombre}</td>
+                    <td>${cajero.turno}</td>
+                    <td>
+                        <button onclick="eliminarCajero(${index})">Eliminar</button>
+                    </td>
+                `;
+                tabla.appendChild(fila);
+            });
+        }
+
+        // Agregar nuevo cajero
+        form.addEventListener("submit", e => {
+            e.preventDefault();
+            const nombre = document.getElementById("nombre").value.trim();
+            const turno = document.getElementById("turno").value.trim();
+            if (!nombre || !turno) return alert("Por favor llena todos los campos.");
+
+            const id = cajeros.length ? cajeros[cajeros.length - 1].id + 1 : 1;
+            cajeros.push({ id, nombre, turno });
+            mostrarCajeros();
+            form.reset();
+        });
+
+        // Eliminar cajero (función global)
+        window.eliminarCajero = function(index) {
+            if (confirm("¿Seguro que deseas eliminar este cajero?")) {
+                cajeros.splice(index, 1);
+                mostrarCajeros();
+            }
+        };
+
+        // Guardar cambios en localStorage
+        document.getElementById("guardarBtn").addEventListener("click", () => {
+            localStorage.setItem("cajeros", JSON.stringify(cajeros));
+            alert("Cambios guardados correctamente ✅");
+        });
+
+        // Mostrar al cargar
+        mostrarCajeros();
+    };
+</script>
+</body>
+</html>
+
